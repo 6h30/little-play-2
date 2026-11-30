@@ -134,3 +134,13 @@ summary { font-weight: 800; cursor: pointer; padding: 8px 0; }
 .big-btn.right { background: #b9f2c6; animation: bounce .6s var(--pop); }
 .big-btn.wrong { animation: shake .4s; background: #ffe2c2; }
 .fade-hint { animation: pulse .8s ease-in-out infinite; }
+
+/* wide tile (the odd one out on a portrait home screen) and a roomier home screen on short landscape phones */
+.card.wide { display: grid; grid-template-columns: auto auto; grid-template-areas: "ic lb" "ic st"; align-content: center; justify-content: center; column-gap: calc(var(--s) * .16); row-gap: 2px; }
+.card.wide .ic { grid-area: ic; align-self: center; font-size: calc(var(--s) * .5); }
+.card.wide .lb { grid-area: lb; align-self: end; text-align: left; font-size: calc(var(--s) * .13); }
+.card.wide .stars { grid-area: st; align-self: start; text-align: left; }
+@media (min-aspect-ratio: 23/20) and (max-height: 560px) {
+  #gridwrap { top: calc(var(--st) + 54px); bottom: calc(var(--sb) + 12px); }
+  .menu-title { top: calc(var(--st) + 8px); font-size: clamp(18px, 4.6vmin, 30px); }
+}

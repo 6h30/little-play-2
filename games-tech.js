@@ -62,8 +62,10 @@
       function build() {
         busy = false; prog = []; fails = 0;
         n = [3, 4, 5][lv.n]; const W = root.clientWidth, H = root.clientHeight;
+        const pr = BE.prompt(root, 'Help the robot reach the star! Tap arrows, then press play.');   // draw the banner first so the board can sit below it
+        const top = Math.max(84, pr.offsetTop + pr.offsetHeight + 8); board.style.top = top + 'px';
         const land = W > H * 1.15; root.classList.toggle('land', land);
-        cs = land ? Math.max(30, Math.min(80, (H - 100) / n - 4, (W * 0.45 - 20) / n - 4)) : Math.max(34, Math.min(92, (W - 30) / n - 4, (H - 84 - 110 - 130 - 40) / n - 4));
+        cs = land ? Math.max(30, Math.min(80, (H - 100) / n - 4, (W * 0.45 - 20) / n - 4)) : Math.max(34, Math.min(92, (W - 30) / n - 4, (H - top - 110 - 130 - 40) / n - 4));
         maxLen = [6, 9, 12][lv.n]; let ok = false, tries = 0;
         while (!ok && tries++ < 200) {
           start0 = { x: Math.floor(Math.random() * n), y: Math.floor(Math.random() * n) }; goal = { x: Math.floor(Math.random() * n), y: Math.floor(Math.random() * n) };
@@ -79,7 +81,6 @@
           if (r) { c.classList.add('rock'); c.textContent = '🌳'; } else if (x === goal.x && y === goal.y) c.textContent = '⭐'; board.appendChild(c);
         }
         robot = document.createElement('div'); robot.className = 'rb-robot'; robot.textContent = '🤖'; board.appendChild(robot); place(start0, true);
-        BE.prompt(root, 'Help the robot reach the star! Tap arrows, then press play.');
         drawProg(); hint();
       }
       function place(p, instant) { const o = 6 + p.x * (cs + 4), t = 6 + p.y * (cs + 4); if (instant) robot.style.transition = 'none'; robot.style.left = o + 'px'; robot.style.top = t + 'px'; if (instant) { void robot.offsetWidth; robot.style.transition = ''; } }

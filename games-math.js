@@ -6,18 +6,18 @@
   const THINGS = [['🌸', 'flowers'], ['🍎', 'apples'], ['⭐', 'stars'], ['🐞', 'ladybugs'], ['🎈', 'balloons'], ['🍓', 'strawberries'], ['🦋', 'butterflies'], ['🐟', 'fish'], ['🍪', 'cookies'], ['🐥', 'chicks'], ['🍌', 'bananas']];
 
   BE.css(`
-.m-field { position: absolute; left: 0; right: 0; top: calc(var(--st) + 84px); bottom: 150px; }
+.m-field { position: absolute; left: 0; right: 0; top: calc(var(--st) + 84px); bottom: 168px; }
 .m-field .it { position: absolute; font-size: var(--f); line-height: 1; transform: translate(-50%, -50%); transition: transform .5s cubic-bezier(.3,1.2,.5,1), opacity .4s; touch-action: none; }
 .m-field .it.counted { filter: drop-shadow(0 0 0 #fff) saturate(.5); opacity: .55; }
 .m-field .it .n { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); font-size: .42em; font-weight: 900; color: #fff; background: #7d5cd6; border-radius: 50%; min-width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center; }
 .m-bar { position: absolute; left: 0; right: 0; bottom: calc(var(--sb) + 14px); min-height: 120px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 0 12px; z-index: 5; }
 .m-basket { position: relative; font-size: 104px; line-height: 1; }
 .m-basket .badge { position: absolute; right: -14px; top: -14px; background: #7d5cd6; color: #fff; font-weight: 900; font-size: 30px; min-width: 52px; height: 52px; line-height: 52px; text-align: center; border-radius: 50%; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
-.m-ans { width: min(96px, 22vh); height: min(96px, 22vh); font-size: min(48px, 11vh); }
+.m-ans { width: min(96px, 22vh, calc((100vw - 66px) / 4)); height: min(96px, 22vh, calc((100vw - 66px) / 4)); font-size: min(48px, 11vh, calc((100vw - 66px) / 8)); }
 @media (max-height: 520px) { .bal { top: calc(var(--st) + 96px); bottom: 104px; } .m-tray { bottom: calc(var(--sb) + 6px); } .m-bar { min-height: 90px; bottom: calc(var(--sb) + 8px); } .m-field { bottom: 110px; } .m-eq { bottom: 110px; } }
-.m-eq { position: absolute; left: 0; right: 0; top: calc(var(--st) + 96px); bottom: 150px; display: flex; align-items: center; justify-content: center; gap: 2vmin; flex-wrap: wrap; padding: 0 12px; }
-.m-eq .grp { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 34vw; font-size: var(--f); line-height: 1.1; padding: 10px; border-radius: 22px; background: rgba(255,255,255,.55); }
-.m-eq .op { font-size: clamp(34px, 8vmin, 64px); font-weight: 900; color: #7d5cd6; }
+.m-eq { position: absolute; left: 0; right: 0; top: calc(var(--st) + 96px); bottom: 168px; display: flex; align-items: center; justify-content: center; gap: 2vmin; flex-wrap: wrap; padding: 0 12px; }
+.m-eq .grp { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: min(34vw, calc((100vw - 150px) / 2)); font-size: var(--f); line-height: 1.1; padding: 10px; border-radius: 22px; background: rgba(255,255,255,.55); }
+.m-eq .op { font-size: clamp(26px, 8vmin, 64px); font-weight: 900; color: #7d5cd6; }
 .m-eq .grp span { transition: transform .25s; }
 .m-eq .grp span.tapped { transform: scale(1.25) rotate(-8deg); }
 .bal { position: absolute; left: 0; right: 0; top: calc(var(--st) + 84px); bottom: 170px; }
@@ -49,7 +49,7 @@
       function scatter(n, fs) {   // n spots on a loose grid inside the field, kept fully on screen
         const W = field.clientWidth, H = field.clientHeight, cols = Math.max(1, Math.round(Math.sqrt(n * W / H))), rows = Math.ceil(n / cols);
         const cells = shuffle(Array.from({ length: cols * rows }, (_, i) => i)).slice(0, n);
-        const mx = fs * 0.78, my = fs * 0.62;
+        const mx = fs * 0.78, my = fs * 0.8;
         return cells.map(i => ({ x: Math.max(mx, Math.min(W - mx, (i % cols + 0.5) / cols * W + rand(-0.12, 0.12) * W / cols)), y: Math.max(my, Math.min(H - my, (Math.floor(i / cols) + 0.5) / rows * H + rand(-0.12, 0.12) * H / rows)) }));
       }
       function size(n) { const W = field.clientWidth, H = field.clientHeight; return Math.max(34, Math.min(84, Math.sqrt(W * H / (n * 3.2)))); }
@@ -118,7 +118,10 @@
         busy = false; tries = 0; eq.innerHTML = ''; bar.innerHTML = '';
         const cap = [5, 7, 10][lv.n];
         const a = 1 + Math.floor(Math.random() * (cap - 1)), b = 1 + Math.floor(Math.random() * (cap - a)), sum = a + b;
-        const th = pick(THINGS), f = Math.max(30, Math.min(64, 300 / Math.max(a, b, 3)));
+        const th = pick(THINGS), mx = Math.max(a, b);
+        // biggest picture size at which both groups fit their box (the box is narrow on small phones)
+        const gw = Math.min(innerWidth * 0.34, (innerWidth - 150) / 2), ah = (eq.clientHeight || innerHeight - 264) - 24;
+        let f = 64; for (; f > 24; f -= 2) { const cols = Math.max(1, Math.floor((gw - 24) / (f * 1.1 + 4))), rows = Math.ceil(mx / cols); if (rows * (f * 1.1 + 4) <= ah) break; }
         eq.style.setProperty('--f', f + 'px');
         BE.prompt(root, `${NUM[a][0].toUpperCase() + NUM[a].slice(1)} plus ${NUM[b]}. How many altogether?`);
         const mk = n => { const g = document.createElement('div'); g.className = 'grp'; for (let i = 0; i < n; i++) { const s = document.createElement('span'); s.textContent = th[0]; g.appendChild(s); } return g; };
@@ -129,8 +132,10 @@
           const s = e.target.closest('span'); if (!s || s.classList.contains('tapped')) return;
           s.classList.add('tapped'); n++; Snd.pop(n); Voice.say(NUM[n] || String(n));
         }));
-        const opts = new Set([sum]);
-        while (opts.size < (lv.n === 0 ? 3 : 4)) { const v = sum + Math.floor(rand(-2, 3)); if (v >= 1 && v <= 10) opts.add(v); }
+        // wrong answers close to the right one (never hang: there are always at least 6 candidates between 1 and 12)
+        const opts = new Set([sum]), want = lv.n === 0 ? 3 : 4, near = shuffle([-3, -2, -1, 1, 2, 3].map(d => sum + d).filter(v => v >= 1 && v <= 12));
+        for (const v of near) { if (opts.size >= want) break; opts.add(v); }
+        for (let v = 1; opts.size < want; v++) opts.add(v);
         shuffle([...opts]).forEach(v => {
           const bt = document.createElement('button'); bt.className = 'big-btn m-ans'; bt.textContent = v; bar.appendChild(bt);
           bt.addEventListener('pointerup', () => {

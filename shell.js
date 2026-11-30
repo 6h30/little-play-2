@@ -69,12 +69,24 @@
     layoutMenu();
   }
   onTap(menuBack, () => { Snd.whoosh(); view = null; renderMenu(); });
+  // How the tiles are arranged:
+  //  portrait  -> 2 columns (4 tiles make a square, 5 tiles make 2 + 2 + one wide tile)
+  //  landscape -> 3 columns for 5 or 6 tiles (3 + 2), 2 x 2 for 4 tiles, one row for 3 or fewer
   function layoutMenu() {
     const n = grid.children.length; if (!n) return;
-    const f = BE.fit(n, wrap.clientWidth, wrap.clientHeight, 0.12, 230);
-    grid.style.setProperty('--s', f.s + 'px');
-    grid.style.width = (f.cols * f.s + (f.cols - 1) * f.gap + 1) + 'px';
-    grid.style.gap = f.gap + 'px';
+    const W = wrap.clientWidth, H = wrap.clientHeight, land = W > H * 1.15;
+    let cols = land ? (n <= 3 ? n : n === 4 ? 2 : 3) : (n === 1 ? 1 : 2);
+    const rows = Math.ceil(n / cols), g = 0.1;
+    const s = Math.max(48, Math.min(W / (cols + (cols - 1) * g), H / (rows + (rows - 1) * g), 250)), gap = s * g;
+    grid.style.setProperty('--s', s + 'px');
+    grid.style.width = (cols * s + (cols - 1) * gap + 1) + 'px';
+    grid.style.gap = gap + 'px';
+    // an odd tile left alone on the last row of a portrait screen becomes a wide tile that fills the row
+    [...grid.children].forEach((c, i) => {
+      const alone = !land && cols === 2 && n % 2 === 1 && n > 1 && i === n - 1;
+      c.classList.toggle('wide', alone);
+      c.style.width = alone ? (2 * s + gap) + 'px' : '';
+    });
   }
   addEventListener('resize', layoutMenu);
 

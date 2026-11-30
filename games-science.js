@@ -50,11 +50,12 @@
       function layout() { const H = root.clientHeight; water.style.top = (H * 0.5) + 'px'; }
       function round() {
         busy = false; layout(); const H = root.clientHeight, W = root.clientWidth;
+        BE.prompt(root, 'Will it sink or float?');
         const pool = FLOAT.slice(0, [8, 14, 20][lv.n]);
         let i; do { i = Math.floor(Math.random() * pool.length); } while (i === last && pool.length > 1); last = i; cur = pool[i];
-        const fs = Math.min(W * 0.3, 120); item.style.fontSize = fs + 'px'; item.className = 'fl-item'; item.textContent = cur[0];
-        item.style.transition = 'none'; item.style.top = (H * 0.28) + 'px'; void item.offsetWidth; item.style.transition = '';
-        BE.prompt(root, `Will the ${cur[1]} sink or float?`);
+        const fs = Math.min(W * 0.3, 120, H * 0.26); item.style.fontSize = fs + 'px'; item.className = 'fl-item'; item.textContent = cur[0];
+        const pr = root.querySelector('.prompt'), pb = pr ? pr.offsetTop + pr.offsetHeight : 74;   // keep the picture below the instruction banner
+        item.style.transition = 'none'; item.style.top = Math.max(H * 0.28, pb + fs * 0.5 + 6) + 'px'; void item.offsetWidth; item.style.transition = '';
         root.querySelectorAll('.fl-b').forEach(b => { b.classList.remove('right', 'wrong'); });
       }
       function bubbles() { const W = root.clientWidth, H = root.clientHeight; for (let k = 0; k < 5; k++) { const b = document.createElement('div'); b.className = 'fl-bub'; b.textContent = '🫧'; b.style.left = (W / 2 + rand(-60, 60)) + 'px'; b.style.top = (H * 0.5 + rand(10, 70)) + 'px'; b.style.animationDelay = (k * 0.12) + 's'; root.appendChild(b); setTimeout(() => b.remove(), 2200); } }
