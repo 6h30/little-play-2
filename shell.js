@@ -77,7 +77,7 @@
     const W = wrap.clientWidth, H = wrap.clientHeight, land = W > H * 1.15;
     let cols = land ? (n <= 3 ? n : n === 4 ? 2 : 3) : (n === 1 ? 1 : 2);
     const rows = Math.ceil(n / cols), g = 0.1;
-    const s = Math.max(48, Math.min(W / (cols + (cols - 1) * g), H / (rows + (rows - 1) * g), 250)), gap = s * g;
+    const s = Math.max(48, Math.min(W / (cols + (cols - 1) * g), (H - 14) / (rows + (rows - 1) * g), Math.max(250, Math.min(W, H) * 0.42))), gap = s * g;
     grid.style.setProperty('--s', s + 'px');
     grid.style.width = (cols * s + (cols - 1) * gap + 1) + 'px';
     grid.style.gap = gap + 'px';
