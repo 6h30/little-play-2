@@ -1,6 +1,6 @@
 // Cache everything up front so the site also works without internet
-const CACHE = 'little-play-2-v5';
-const FILES = ['./', 'index.html', 'style.css', 'core.js', 'games-science.js', 'games-tech.js', 'games-eng.js', 'games-art.js', 'games-math.js', 'shell.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'little-play-2-v6';
+const FILES = ['./', 'index.html', 'style.css', 'core.js', 'games-science.js', 'games-tech.js', 'games-eng.js', 'games-art.js', 'games-math.js', 'iap.js', 'shell.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);

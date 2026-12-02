@@ -29,6 +29,18 @@ if (process.env.ANDROID_KEYSTORE_PATH) {
 }
 fs.writeFileSync(file, s);
 
+// ---- In-app purchase: Google Play Billing permission (the "unlock all games" purchase) ----
+{
+  const mf = 'android/app/src/main/AndroidManifest.xml';
+  let m = fs.readFileSync(mf, 'utf8');
+  if (!m.includes('com.android.vending.BILLING')) {
+    m = m.replace(/<manifest([^>]*)>/, '<manifest$1>\n    <uses-permission android:name="com.android.vending.BILLING" />');
+    if (!m.includes('com.android.vending.BILLING')) throw new Error('Could not add the BILLING permission to AndroidManifest.xml');
+    fs.writeFileSync(mf, m);
+    console.log('Billing permission added.');
+  }
+}
+
 // ---- Screen lock plugin (Android screen pinning) ----
 // Lets the parent area pin the app so a child cannot leave it (no Home, no Recents, no notification shade).
 // Android asks the grown-up to confirm the first time. The web side calls Capacitor.Plugins.ScreenLock.

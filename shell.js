@@ -41,6 +41,7 @@
   }
 
   /* ---------- Home ---------- */
+  const isLocked = g => !!(BE.iap && BE.iap.isLocked(g));
   const starsOf = id => { const n = BE.stars(id); return '★'.repeat(n) + '☆'.repeat(3 - n); };
   function renderMenu() {
     grid.innerHTML = '';
@@ -61,7 +62,9 @@
       BE.GAMES.filter(g => g.subject === view).forEach(g => {
         const b = document.createElement('button');
         b.className = 'card'; b.style.setProperty('--c', g.color);
-        b.innerHTML = `<span class="ic">${g.icon}</span><span class="lb">${g.name}</span><span class="stars">${starsOf(g.id)}</span>`;
+        const lk = isLocked(g);
+        b.classList.toggle('locked', lk);
+        b.innerHTML = `<span class="ic">${g.icon}</span><span class="lb">${g.name}</span><span class="stars">${starsOf(g.id)}</span>${lk ? '<span class="lockbadge" aria-label="Locked">🔒</span>' : ''}`;
         onTap(b, () => startGame(g));
         grid.appendChild(b);
       });
@@ -93,6 +96,7 @@
   /* ---------- Entering and leaving a game ---------- */
   function startGame(g) {
     Snd.unlock(); Snd.click();
+    if (isLocked(g)) { askAdult(() => BE.iap.openShop()); return; }   // a locked game opens the unlock sheet, behind the grown-ups check
     exitGame(true);
     cur = g;
     menu.classList.add('hidden'); stage.classList.remove('hidden');
@@ -150,6 +154,8 @@
       const key = seg.dataset.key;
       seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(S[key]) === b.dataset.v));
     });
+    $('#shopRow').classList.toggle('hidden', !(BE.iap && BE.iap.enabled));
+    $('#shopState').textContent = BE.iap && BE.iap.isOwned() ? 'All games are unlocked.' : 'Five games are free. Unlock the rest with one payment.';
     const en = Voice.has('en');
     $('#voiceInfo').textContent = !Voice.supported ? 'This browser can\'t read text aloud. The games still show every instruction in words and pictures.'
       : en ? 'An English voice is available on this device.'
@@ -173,6 +179,9 @@
     try { if (document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen || d.webkitRequestFullscreen || function () { }).call(d); } catch (e) { }
   });
   $('#resetTimer').addEventListener('click', () => { playSec = 0; });
+  $('#shopBtn').addEventListener('click', () => BE.iap && BE.iap.openShop());
+  $('#restoreBtn').addEventListener('click', () => BE.iap && BE.iap.openShop());
+  if (BE.iap) BE.iap.onChange(() => { renderMenu(); if (!panel.classList.contains('hidden')) syncPanel(); });
   $('#resetProg').addEventListener('click', () => { S.done = {}; S.lv = {}; BE.save(); $('#resetProg').textContent = '✓ Done'; setTimeout(() => { $('#resetProg').textContent = '↺ Start the stars over'; }, 1500); });
 
   /* ---------- Screen lock (Android screen pinning, native app only) ---------- */
@@ -200,6 +209,7 @@
     const App = nativePlugin('App'); if (!App || !App.addListener) return;
     App.addListener('backButton', () => {
       if (locked) return;
+      if (BE.iap && BE.iap.closeShop()) return;
       if (!$('#adult').classList.contains('hidden')) { $('#adult').classList.add('hidden'); adultOk = null; return; }
       if (!panel.classList.contains('hidden')) { $('#panelClose').click(); return; }
       if (!bye.classList.contains('hidden')) return;

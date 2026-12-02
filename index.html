@@ -65,6 +65,12 @@
       </div>
       <p id="voiceInfo" class="note"></p>
 
+      <div id="shopRow" class="row hidden">
+        <span>All games</span>
+        <div><button id="shopBtn" class="btn">🔓 Unlock all games</button> <button id="restoreBtn" class="btn">↻ Restore my purchase</button></div>
+        <p id="shopState" class="note" style="flex-basis:100%;margin:0"></p>
+      </div>
+
       <div id="lockRow" class="lock-row">
         <button id="lockBtn" class="btn">🔒 Lock the screen while my child plays</button>
         <p class="note">Your child can't leave the app by accident. To unlock, hold the 🔒 button for 3 seconds. The first time, Android asks you to confirm.</p>
@@ -121,6 +127,7 @@
 <script src="games-eng.js"></script>
 <script src="games-art.js"></script>
 <script src="games-math.js"></script>
+<script src="iap.js"></script>
 <script src="shell.js"></script>
 </body>
 </html>
