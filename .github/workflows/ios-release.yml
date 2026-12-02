@@ -65,7 +65,10 @@ jobs:
         env:
           P: ${{ secrets.ASC_KEY_P8_BASE64 }}
         run: |
-          printf '%s' "$P" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$P" | tr -d '[:space:]' > "$RUNNER_TEMP/key.b64"
+          echo "secret length: $(wc -c < "$RUNNER_TEMP/key.b64") characters"
+          python3 -c "import base64,sys; open(sys.argv[2],'wb').write(base64.b64decode(open(sys.argv[1]).read()))" "$RUNNER_TEMP/key.b64" "$RUNNER_TEMP/AuthKey.p8"
+          echo "key file: $(wc -c < "$RUNNER_TEMP/AuthKey.p8") bytes"
           echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
 
       - name: Archive (Xcode signs automatically with the API key)
